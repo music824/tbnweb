@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TBN实验室 | AI+夜经济系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0a0a0a;
+            --dark-gray: #1a1a1a;
+            --medium-gray: #2d2d2d;
+            --light-gray: #8a8a8a;
+            --blue: #4a9eff;
+            --orange: #ff6b35;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--black);
+            color: #fff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Slide Base */
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 24px 100px;
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-content {
+            max-width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 封面页 */
+        .slide-cover {
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-gray) 100%);
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 72px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 60px rgba(74, 158, 255, 0.3);
+        }
+
+        .logo-subtitle {
+            font-size: 14px;
+            color: var(--light-gray);
+            letter-spacing: 12px;
+            margin-top: 12px;
+        }
+
+        .cover-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+
+        .cover-subtitle {
+            font-size: 16px;
+            color: var(--light-gray);
+            margin-bottom: 40px;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cover-badge {
+            display: inline-block;
+            padding: 10px 24px;
+            background: var(--medium-gray);
+            border-radius: 30px;
+            font-size: 13px;
+            color: var(--blue);
+            border: 1px solid rgba(74, 158, 255, 0.3);
+        }
+
+        /* 导航指示器 */
+        .nav-dots {
+            position: fixed;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--medium-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--blue);
+            transform: scale(1.4);
+        }
+
+        /* 内容页通用样式 */
+        .slide-content-page {
+            padding: 0;
+        }
+
+        .page-number {
+            font-size: 12px;
+            color: var(--light-gray);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .page-title .highlight-blue {
+            color: var(--blue);
+        }
+
+        .page-title .highlight-orange {
+            color: var(--orange);
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: var(--light-gray);
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(74, 158, 255, 0.1) 0%, rgba(255, 107, 53, 0.1) 100%);
+            border-left: 3px solid var(--blue);
+            padding: 16px 20px;
+            margin: 20px 0;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .highlight-box.orange {
+            border-left-color: var(--orange);
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+        }
+
+        .highlight-box p {
+            font-size: 15px;
+            color: #fff;
+            line-height: 1.7;
+        }
+
+        /* 要点列表 */
+        .points-list {
+            list-style: none;
+            margin-top: 16px;
+        }
+
+        .points-list li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 14px;
+            padding: 14px;
+            background: var(--dark-gray);
+            border-radius: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .points-list li:hover {
+            transform: translateX(5px);
+        }
+
+        .point-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .point-icon.blue {
+            background: rgba(74, 158, 255, 0.2);
+            color: var(--blue);
+        }
+
+        .point-icon.orange {
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--orange);
+        }
+
+        .point-text {
+            flex: 1;
+        }
+
+        .point-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .point-desc {
+            font-size: 12px;
+            color: var(--light-gray);
+            line-height: 1.5;
+        }
+
+        /* 三层结构卡片 */
+        .structure-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .structure-card {
+            background: var(--dark-gray);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .structure-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .structure-card.data::before { background: var(--blue); }
+        .structure-card.analyze::before { background: linear-gradient(var(--blue), var(--orange)); }
+        .structure-card.app::before { background: var(--orange); }
+
+        .card-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .structure-card.data .card-label { color: var(--blue); }
+        .structure-card.analyze .card-label { color: var(--blue); }
+        .structure-card.app .card-label { color: var(--orange); }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-desc {
+            font-size: 12px;
+            color: var(--light-gray);
+            line-height: 1.5;
+        }
+
+        /* 流程步骤 */
+        .steps-container {
+            margin-top: 20px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue) 0%, var(--orange) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-right: 14px;
+        }
+
+        .step-content {
+            flex: 1;
+            padding-top: 2px;
+        }
+
+        .step-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: var(--light-gray);
+            line-height: 1.5;
+        }
+
+        /* 结尾页 */
+        .slide-final {
+            background: linear-gradient(135deg, var(--dark-gray) 0%, var(--black) 100%);
+            text-align: center;
+        }
+
+        .final-quote {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 28px;
+            color: var(--blue);
+        }
+
+        .final-highlight {
+            font-size: 16px;
+            color: var(--orange);
+            font-weight: 700;
+            padding: 18px;
+            border: 2px solid var(--orange);
+            border-radius: 14px;
+            margin-top: 16px;
+            background: rgba(255, 107, 53, 0.1);
+            line-height: 1.6;
+        }
+
+        /* 能力展示 */
+        .ability-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .ability-item {
+            background: var(--dark-gray);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .ability-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .ability-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .ability-desc {
+            font-size: 11px;
+            color: var(--light-gray);
+            line-height: 1.5;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--dark-gray);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-top: 1px solid var(--medium-gray);
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        }
+
+        .nav-btn {
+            background: var(--medium-gray);
+            border: none;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-btn.primary {
+            background: linear-gradient(135deg, var(--blue) 0%, var(--orange) 100%);
+        }
+
+        .page-indicator {
+            font-size: 12px;
+            color: var(--light-gray);
+        }
+
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .decoration-1 {
+            width: 280px;
+            height: 280px;
+            background: var(--blue);
+            top: -80px;
+            right: -80px;
+        }
+
+        .decoration-2 {
+            width: 180px;
+            height: 180px;
+            background: var(--orange);
+            bottom: -40px;
+            left: -40px;
+        }
+
+        /* 响应式调整 */
+        @media (min-width: 768px) {
+            .logo {
+                font-size: 100px;
+            }
+            
+            .cover-title {
+                font-size: 36px;
+            }
+            
+            .slide {
+                padding: 80px 48px 100px;
+            }
+            
+            .page-title {
+                font-size: 32px;
+            }
+            
+            .ability-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .nav-dots {
+                right: 24px;
+            }
+
+            .nav-dot {
+                width: 10px;
+                height: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 导航指示器 -->
+    <div class="nav-dots" id="navDots"></div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <button class="nav-btn" onclick="prevSlide()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+            上一页
+        </button>
+        <span class="page-indicator" id="pageIndicator">1 / 11</span>
+        <button class="nav-btn primary" onclick="nextSlide()">
+            下一页
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- P1 封面 -->
+    <section class="slide slide-cover" data-slide="1">
+        <div class="decoration decoration-1"></div>
+        <div class="decoration decoration-2"></div>
+        <div class="slide-content">
+            <div class="logo-container">
+                <div class="logo">TBN</div>
+                <div class="logo-subtitle">实验室</div>
+            </div>
+            <h1 class="cover-title">AI+夜经济系统</h1>
+            <p class="cover-subtitle">打造可复制的城市级夜经济数据运营模型</p>
+            <div class="cover-badge">西山区示范项目</div>
+        </div>
+    </section>
+
+    <!-- P2 一句话定位 -->
+    <section class="slide" data-slide="2">
+        <div class="slide-content-page">
+            <div class="page-number">02 / 11</div>
+            <h2 class="page-title">我们在做<br><span class="highlight-orange">"夜间消费的操作系统"</span></h2>
+            
+            <div class="highlight-box orange">
+                <p>夜经济 = 多业态协同系统<br>我们用AI做数据化与调度</p>
+            </div>
+            
+            <ul class="points-list">
+                <li>
+                    <div class="point-icon blue">→</div>
+                    <div class="point-text">
+                        <div class="point-title">目标</div>
+                        <div class="point-desc">从"单店成功"到"区域增长"</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- P3 行业现状 -->
+    <section class="slide" data-slide="3">
+        <div class="slide-content-page">
+            <div class="page-number">03 / 11</div>
+            <h2 class="page-title"><span class="highlight-blue">行业现状</span><br>为什么要做</h2>
+            <p class="page-subtitle">夜经济目前仍处于"经验驱动阶段"</p>
+            
+            <div class="highlight-box">
+                <p>本质问题：没有被"系统化运营"</p>
+            </div>
+            
+            <ul class="points-list">
+                <li>
+                    <div class="point-icon blue">✗</div>
+                    <div class="point-text">
+                        <div class="point-title">缺乏统一数据体系</div>
+                        <div class="point-desc">政府不可视，难以精准调控</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon orange">✗</div>
+                    <div class="point-text">
+                        <div class="point-title">商家各自为战</div>
+                        <div class="point-desc">无协同，资源浪费</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon blue">✗</div>
+                    <div class="point-text">
+                        <div class="point-title">同质化严重</div>
+                        <div class="point-desc">低效竞争，消耗利润</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- P4 切入口 -->
+    <section class="slide" data-slide="4">
+        <div class="slide-content-page">
+            <div class="page-number">04 / 11</div>
+            <h2 class="page-title"><span class="highlight-blue">我们的切入口</span><br>为什么从夜店开始</h2>
+            <p class="page-subtitle">夜店酒吧 = 当前最成熟的数据样板</p>
+            
+            <ul class="points-list">
+                <li>
+                    <div class="point-icon blue">✓</div>
+                    <div class="point-text">
+                        <div class="point-title">商业模型清晰</div>
+                        <div class="point-desc">盈利模式成熟可分析</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon orange">✓</div>
+                    <div class="point-text">
+                        <div class="point-title">数据维度完整</div>
+                        <div class="point-desc">人流 / 停留 / 消费全覆盖</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon blue">✓</div>
+                    <div class="point-text">
+                        <div class="point-title">快速验证AI模型</div>
+                        <div class="point-desc">缩短验证周期</div>
+                    </div>
+                </li>
+            </ul>
+            
+            <div class="highlight-box orange">
+                <p><strong>策略：</strong>从成熟板块切入 → 向整个夜经济扩展</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- P5 核心产品 -->
+    <section class="slide" data-slide="5">
+        <div class="slide-content-page">
+            <div class="page-number">05 / 11</div>
+            <h2 class="page-title">我们在做什么<br><span class="highlight-orange">AI驱动的夜经济数据系统</span></h2>
+            
+            <div class="structure-cards">
+                <div class="structure-card data">
+                    <div class="card-label">第一层 · 数据层</div>
+                    <div class="card-title">门店经营数据 / 用户行为数据</div>
+                    <div class="card-desc">打通多源数据，构建完整数据底座</div>
+                </div>
+                
+                <div class="structure-card analyze">
+                    <div class="card-label">第二层 · 分析层</div>
+                    <div class="card-title">AI自动生成经营分析与建议</div>
+                    <div class="card-desc">智能洞察，发现规律与机会</div>
+                </div>
+                
+                <div class="structure-card app">
+                    <div class="card-label">第三层 · 应用层</div>
+                    <div class="card-title">商家优化 / 活动策略 / 区域判断</div>
+                    <div class="card-desc">落地执行，驱动增长</div>
+                </div>
+            </div>
+            
+            <div class="highlight-box" style="margin-top: 20px; text-align: center;">
+                <p style="font-size: 16px;"><strong>让每个商家都有"AI运营系统"</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- P6 解决什么问题 -->
+    <section class="slide" data-slide="6">
+        <div class="slide-content-page">
+            <div class="page-number">06 / 11</div>
+            <h2 class="page-title">能解决<br><span class="highlight-blue">什么问题</span></h2>
+            <p class="page-subtitle">让夜经济从"无序竞争"变为"系统协同"</p>
+            
+            <ul class="points-list">
+                <li>
+                    <div class="point-icon blue">协</div>
+                    <div class="point-text">
+                        <div class="point-title">商家协同</div>
+                        <div class="point-desc">错位经营 / 用户流动 / 互利共赢</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon orange">数</div>
+                    <div class="point-text">
+                        <div class="point-title">数据规划</div>
+                        <div class="point-desc">业态布局 / 活动联动 / 精准营销</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon blue">优</div>
+                    <div class="point-text">
+                        <div class="point-title">动态优化</div>
+                        <div class="point-desc">实时经营调整 / 快速响应市场</div>
+                    </div>
+                </li>
+            </ul>
+            
+            <div class="highlight-box orange" style="margin-top: 20px;">
+                <p><strong>结果：</strong>提升整体消费，而不是单点竞争</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- P7 基础能力 -->
+    <section class="slide" data-slide="7">
+        <div class="slide-content-page">
+            <div class="page-number">07 / 11</div>
+            <h2 class="page-title">我们的基础能力<br><span class="highlight-orange">为什么是你</span></h2>
+            <p class="page-subtitle">我们已完成线下能力闭环，现在做AI升级</p>
+            
+            <div class="ability-grid">
+                <div class="ability-item">
+                    <div class="ability-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4a9eff" stroke-width="2">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                            <path d="M4 22h16"/>
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                        </svg>
+                    </div>
+                    <div class="ability-title">全国顾问经验</div>
+                    <div class="ability-desc">夜店酒吧陪跑<br>可复制模型</div>
+                </div>
+                <div class="ability-item">
+                    <div class="ability-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ff6b35" stroke-width="2">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                            <polyline points="14,2 14,8 20,8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <line x1="10" y1="9" x2="8" y2="9"/>
+                        </svg>
+                    </div>
+                    <div class="ability-title">成熟方法论</div>
+                    <div class="ability-desc">真实跑过项目<br>实践验证</div>
+                </div>
+                <div class="ability-item">
+                    <div class="ability-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4a9eff" stroke-width="2">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18"/>
+                        </svg>
+                    </div>
+                    <div class="ability-title">内容与流量</div>
+                    <div class="ability-desc">带动区域热度<br>引爆话题</div>
+                </div>
+            </div>
+            
+            <div class="highlight-box" style="margin-top: 20px;">
+                <p><strong>核心：</strong>不是理论，是实操积累</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- P8 资源与扩展 -->
+    <section class="slide" data-slide="8">
+        <div class="slide-content-page">
+            <div class="page-number">08 / 11</div>
+            <h2 class="page-title">资源与扩展能力</h2>
+            <p class="page-subtitle">具备夜经济内容与资源整合能力</p>
+            
+            <ul class="points-list">
+                <li>
+                    <div class="point-icon blue">★</div>
+                    <div class="point-text">
+                        <div class="point-title">艺人及演艺资源体系</div>
+                        <div class="point-desc">丰富艺人库，优质演艺资源</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon orange">🌏</div>
+                    <div class="point-text">
+                        <div class="point-title">韩国娱乐产业合作</div>
+                        <div class="point-desc">国际视野，内容升级</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon blue">🔗</div>
+                    <div class="point-text">
+                        <div class="point-title">跨业态整合能力</div>
+                        <div class="point-desc">餐饮 / 娱乐 / 活动全链路</div>
+                    </div>
+                </li>
+            </ul>
+            
+            <div class="highlight-box orange" style="margin-top: 20px;">
+                <p><strong>可实现：</strong>内容升级 + 场景创新 + 消费拉动</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- P9 西山区落地方案 -->
+    <section class="slide" data-slide="9">
+        <div class="slide-content-page">
+            <div class="page-number">09 / 11</div>
+            <h2 class="page-title">西山区落地方案</h2>
+            <p class="page-subtitle">三步打造"AI+夜经济示范区"</p>
+            
+            <div class="steps-container">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">示范试点</div>
+                        <div class="step-desc">选定街区/商圈 → 接入数据系统</div>
+                    </div>
+                </div>
+                
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">数据平台</div>
+                        <div class="step-desc">夜经济数据看板 + 消费趋势分析</div>
+                    </div>
+                </div>
+                
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">样板输出</div>
+                        <div class="step-desc">标准化模型 → 可复制推广</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- P10 未来价值 -->
+    <section class="slide slide-final" data-slide="10">
+        <div class="decoration decoration-1"></div>
+        <div class="decoration decoration-2"></div>
+        <div class="slide-content">
+            <div class="page-number" style="color: var(--light-gray);">10 / 11</div>
+            <h2 class="page-title" style="font-size: 26px;">未来价值</h2>
+            
+            <ul class="points-list" style="margin-top: 20px;">
+                <li>
+                    <div class="point-icon blue">▲</div>
+                    <div class="point-text">
+                        <div class="point-title">提升区域消费总量</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon orange">▲</div>
+                    <div class="point-text">
+                        <div class="point-title">提高商家存活率</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="point-icon blue">▲</div>
+                    <div class="point-text">
+                        <div class="point-title">形成可复制产业模型</div>
+                    </div>
+                </li>
+            </ul>
+            
+            <div class="final-quote">
+                打造城市级夜经济操作系统
+            </div>
+            
+            <div class="final-highlight">
+                "希望在西山区，做出全国首个<br>'AI驱动夜经济样板区'"
+            </div>
+        </div>
+    </section>
+
+    <!-- P11 压场话页 -->
+    <section class="slide slide-final" data-slide="11" style="background: linear-gradient(135deg, var(--blue) 0%, var(--orange) 100%);">
+        <div class="slide-content">
+            <div style="font-size: 22px; font-weight: 700; line-height: 1.6; max-width: 320px; margin: 0 auto;">
+                未来夜经济的竞争，不是比谁更会做活动，而是比谁的数据系统更强。
+            </div>
+            <div style="margin-top: 60px; font-size: 14px; opacity: 0.9; font-weight: 600;">
+                TBN 实验室
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 1;
+
+        // 初始化导航点
+        function initNavDots() {
+            const navDots = document.getElementById('navDots');
+            for (let i = 1; i <= totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot' + (i === 1 ? ' active' : '');
+                dot.onclick = () => goToSlide(i);
+                navDots.appendChild(dot);
+            }
+        }
+
+        // 更新导航状态
+        function updateNav() {
+            const dots = document.querySelectorAll('.nav-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentSlide);
+            });
+            document.getElementById('pageIndicator').textContent = `${currentSlide} / ${totalSlides}`;
+        }
+
+        // 跳转到指定页面
+        function goToSlide(n) {
+            currentSlide = n;
+            if (currentSlide > totalSlides) currentSlide = 1;
+            if (currentSlide < 1) currentSlide = totalSlides;
+            
+            slides[currentSlide - 1].scrollIntoView({ behavior: 'smooth' });
+            updateNav();
+        }
+
+        // 上一页
+        function prevSlide() {
+            goToSlide(currentSlide - 1);
+        }
+
+        // 下一页
+        function nextSlide() {
+            goToSlide(currentSlide + 1);
+        }
+
+        // 监听滚动更新当前页码
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const slideNum = parseInt(entry.target.dataset.slide);
+                    if (slideNum) {
+                        currentSlide = slideNum;
+                        updateNav();
+                    }
+                }
+            });
+        }, { threshold: 0.5 });
+
+        slides.forEach(slide => observer.observe(slide));
+
+        // 初始化
+        initNavDots();
+        updateNav();
+    </script>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+
+
+
+<script>
+
+</body>
+</html>
